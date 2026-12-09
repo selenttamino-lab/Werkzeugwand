@@ -1,0 +1,13 @@
+{
+  "name": "Werkzeugwand",
+  "short_name": "Werkzeug",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#22262b",
+  "theme_color": "#22262b",
+  "lang": "de",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

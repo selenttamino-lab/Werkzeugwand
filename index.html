@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Werkzeugwand</title>
+<meta name="theme-color" content="#22262b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Werkzeug">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceef1,#111316);--card:light-dark(#fff,#1b1e22);--ink:light-dark(#14171b,#eceef0);--mut:light-dark(#59616a,#9aa3ad);--line:light-dark(#d5d9de,#2c3137);--board:#22262b;--y:#f5c400;--yk:#191919;--red:light-dark(#c62828,#ff7070);--grn:light-dark(#1d7a46,#4cc38a);--blu:light-dark(#1f5fa8,#6aa7ff)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.y{background:var(--y);color:var(--yk);border-color:var(--y)}
+.btn.r{color:var(--red)}
+.btn.g{background:transparent;color:#e7e9ec;border-color:#454b52}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+[hidden]{display:none!important}
+input:not([type=checkbox]):not([type=file]),textarea,select{min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;font-size:16px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Kopf */
+.top{background:var(--board) radial-gradient(circle,#30353b 2.6px,transparent 3.2px) 0 0/22px 22px;color:#f1f2f3;padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 20px max(4vw,16px,env(safe-area-inset-left))}
+.top .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:2px 0 0;color:#b9bfc6;font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:#b9bfc6}
+.stats b{display:block;font:700 26px/1 "Barlow Condensed",sans-serif;color:#fff}
+.stats .w b{color:var(--y)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Leiste */
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+.bar .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#q{flex:1 1 280px;border-radius:12px}
+.bar select{flex:0 1 190px}
+@media(max-width:600px){.bar select{flex:1 1 30%;font-size:15px;padding:8px}}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;padding-bottom:2px;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Karten */
+.grid{max-width:1240px;margin:auto;padding:16px max(4vw,16px) 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.tag{position:relative;display:flex;flex-direction:column;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;cursor:pointer}
+.tag::before{content:"";position:absolute;top:10px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 3px rgba(0,0,0,.45);z-index:1}
+.ph{aspect-ratio:4/3;width:100%;background:light-dark(#e2e5e9,#24282d);display:grid;place-items:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph svg{width:44%;color:var(--mut);opacity:.5}
+.tb{padding:10px 12px 12px;display:grid;gap:5px;width:100%}
+.tb h3{font-size:20px;overflow-wrap:anywhere}
+.nr{font-variant-numeric:tabular-nums;font-weight:600;color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.ort{font-size:14px;border-left:3px solid var(--y);padding-left:7px;overflow-wrap:anywhere}
+.sts{display:flex;flex-wrap:wrap;gap:4px}
+.st{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.st.ok{color:var(--grn);background:color-mix(in srgb,var(--grn) 13%,transparent)}
+.st.out{color:var(--blu);background:color-mix(in srgb,var(--blu) 13%,transparent)}
+.st.def{color:var(--red);background:color-mix(in srgb,var(--red) 13%,transparent)}
+.st.due{color:light-dark(#8a5a00,#ffcf5a);background:color-mix(in srgb,var(--y) 22%,transparent)}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--mut)}
+.empty h2{font-size:30px;color:var(--ink);margin-bottom:8px}
+.empty svg{width:92px;color:var(--mut);opacity:.5;margin-bottom:10px}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) calc(36px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--mut);font-size:14px}
+
+/* Overlay */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(8,10,12,.6);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.ov{align-items:center;padding:24px}}
+.sh{background:var(--card);width:100%;max-width:660px;max-height:94vh;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:18px 18px 0 0;padding:16px max(4vw,16px) calc(26px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sh{border-radius:18px;padding:20px 26px 26px}}
+.shh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.shh h2{font-size:clamp(28px,4vw,36px);overflow-wrap:anywhere}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer}
+.big{border-radius:12px;overflow:hidden;background:light-dark(#e2e5e9,#24282d);margin-bottom:14px;min-height:120px;display:grid;place-items:center}
+.big img{width:100%;max-height:55vh;object-fit:contain;display:block}
+dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 12px;margin:0 0 16px}
+dt{color:var(--mut);font-size:14px;padding-top:2px}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:480px){dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:10px}}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row .btn{flex:1 1 auto}
+.hist{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mut)}
+.hist li{padding:6px 0;border-top:1px solid var(--line)}
+.hist b{color:var(--ink);font-weight:600}
+.fm{display:grid;gap:12px}
+.fm label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.fm small{font-weight:400;color:var(--mut)}
+.fm textarea{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+.pick{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pick .ph{width:120px;border-radius:10px}
+.sel{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-weight:400}
+.sel input{width:24px;height:24px;flex:none}
+.sel span{overflow-wrap:anywhere}
+
+/* Anmeldung */
+.login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--board) radial-gradient(circle,#30353b 2.6px,transparent 3.2px) 0 0/22px 22px}
+.login form{width:100%;max-width:380px;background:var(--card);border-radius:18px;padding:26px 22px;display:grid;gap:12px}
+.login img{width:72px;height:72px;border-radius:16px}
+.login h1{font-size:38px}
+.login label{display:grid;gap:4px;font-weight:600}
+.err{color:var(--red);font-size:15px;min-height:1.2em;margin:0}
+
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#22262b;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:15px;max-width:90vw}
+
+/* Etiketten-Druck */
+#print{display:none}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+  .lbl{break-inside:avoid;border:0.3mm dashed #999;padding:3mm;display:flex;gap:3mm;align-items:center;color:#000;font:11pt/1.2 Barlow,sans-serif;height:32mm;overflow:hidden}
+  .lbl svg{width:25mm;height:25mm;flex:none}
+  .lbl b{font:700 13pt/1.05 "Barlow Condensed",sans-serif;display:block;margin-bottom:1mm}
+  .lbl i{font-style:normal;display:block;font-size:9.5pt}
+}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login" hidden>
+  <form id="loginForm">
+    <img src="icon.png" alt="">
+    <h1>Werkzeugwand</h1>
+    <label>Dein Name<input id="lName" autocomplete="given-name" placeholder="z. B. Tamino" required></label>
+    <label>Werkstatt-Passwort<input id="lPw" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="lErr"></p>
+    <button class="btn y" id="lBtn">Rein in die Werkstatt</button>
+  </form>
+</div>
+
+<div id="appView" hidden>
+<header class="top">
+<div class="in">
+  <div><h1>Werkzeugwand</h1><p id="hi">Spezialwerkzeug – wo es liegt, wofür es ist, wer es hat.</p></div>
+  <div class="stats" id="stats"></div>
+  <div class="acts"><button class="btn y" id="add">+ Werkzeug</button><button class="btn g" id="labels">QR-Etiketten</button></div>
+</div>
+</header>
+
+<div class="bar"><div class="in">
+  <input id="q" type="search" placeholder="Suchen: Name, Teilenummer, Motor, Lagerort …" aria-label="Werkzeug suchen">
+  <select id="fOrt" aria-label="Lagerort"><option value="">Alle Lagerorte</option></select>
+  <select id="fKat" aria-label="Kategorie"><option value="">Alle Kategorien</option></select>
+  <select id="sort" aria-label="Sortierung"><option value="name">A–Z</option><option value="ort">Nach Lagerort</option><option value="neu">Zuletzt geändert</option></select>
+  <div class="chips" id="chips"></div>
+</div></div>
+
+<main class="grid" id="grid"><div class="empty"><h2>Lade Werkzeuge …</h2></div></main>
+<div class="foot"><button class="btn" id="csv">Liste kopieren (für Excel)</button><button class="btn" id="logout">Abmelden</button><span id="note"></span></div>
+</div>
+
+<div class="ov" id="ov" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="sht" id="sh"></div></div>
+<div id="toast" role="status" hidden></div>
+<div id="print"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script type="module">
+// ===== Firebase-Zugangsdaten (aus der Firebase-Konsole) =====
+const firebaseConfig = {
+  apiKey: "AIzaSyBkdDU-t1KQT2qWqAfu2KKpEq9yckQnSRM",
+  authDomain: "werkzeugwand-75af3.firebaseapp.com",
+  projectId: "werkzeugwand-75af3",
+  storageBucket: "werkzeugwand-75af3.firebasestorage.app",
+  messagingSenderId: "637460200672",
+  appId: "1:637460200672:web:047b3dff50be71babf6485"
+};
+const LOGIN_EMAIL = "werkstatt@werkzeugwand.app";
+// =============================================================
+
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,updateDoc,deleteDoc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M40 8a14 14 0 0 0-13 19L9 45a6 6 0 0 0 9 9l18-18a14 14 0 0 0 19-13l-8 8-8-2-2-8 8-8z"/></svg>';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const soon=()=>{const d=new Date();d.setDate(d.getDate()+14);return ymd(d)};
+const fmtD=s=>{const p=String(s||'').split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:s||''};
+const fmtT=t=>t?new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+let me=ls.get('ww_name'),tools=[],st='alle',cur=null,mode=null,delArm=false,loaded=false,unsub=null,pendingHash=true;
+const status=t=>t.defekt?['def','Defekt']:t.lentBy?['out','Unterwegs']:['ok','Verfügbar'];
+const due=t=>!!t.pruef&&t.pruef<=soon();
+const thumb=t=>t.thumb&&String(t.thumb).startsWith('data:image/')?'<img alt="" src="'+esc(t.thumb)+'">':ICON;
+const uniq=k=>[...new Set(tools.map(t=>(t[k]||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
+const errText=e=>(e&&e.code==='permission-denied')?'Keine Berechtigung – bitte neu anmelden.':'Speichern fehlgeschlagen – Verbindung prüfen und nochmal versuchen.';
+
+if(firebaseConfig.apiKey==='HIER_EINFUEGEN'){
+  document.body.innerHTML='<div class="login"><div style="background:#fff;color:#111;border-radius:16px;padding:24px;max-width:380px"><h1>Fast fertig</h1><p>In dieser Datei fehlen noch die Firebase-Zugangsdaten.</p></div></div>';
+  throw new Error('config fehlt');
+}
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const toolsCol=collection(db,'tools');
+
+// ---------- Anmeldung ----------
+$('#lName').value=me;
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('#lErr').textContent='';$('#lBtn').disabled=true;
+  me=$('#lName').value.trim();ls.set('ww_name',me);
+  try{await signInWithEmailAndPassword(auth,LOGIN_EMAIL,$('#lPw').value);$('#lPw').value='';showApp(auth.currentUser)}
+  catch(err){$('#lErr').textContent=/invalid|wrong|password|credential/.test(err.code||'')?'Passwort stimmt nicht.':err.code==='auth/too-many-requests'?'Zu viele Versuche – kurz warten.':'Anmeldung fehlgeschlagen – Internet prüfen.'}
+  $('#lBtn').disabled=false;
+});
+onAuthStateChanged(auth,showApp);
+function showApp(u){
+  if(u&&me){$('#loginView').hidden=true;$('#appView').hidden=false;$('#hi').textContent='Moin '+me+' – wo liegt was, wer hat was.';start()}
+  else{$('#appView').hidden=true;$('#loginView').hidden=false;if(unsub){unsub();unsub=null;loaded=false}}
+}
+$('#logout').onclick=()=>signOut(auth);
+
+function start(){
+  if(unsub)return;
+  const tm=setTimeout(()=>{if(!loaded)$('#note').textContent='Liste konnte noch nicht geladen werden – Internet prüfen.'},10000);
+  unsub=onSnapshot(toolsCol,{includeMetadataChanges:true},s=>{
+    if(!s.metadata.fromCache){loaded=true;clearTimeout(tm);$('#note').textContent=''}
+    else if(loaded)$('#note').textContent='Offline – Änderungen werden später übertragen.';
+    tools=s.docs.map(d=>({...d.data(),id:d.id}));
+    fillSel($('#fOrt'),uniq('ort'),'Alle Lagerorte');fillSel($('#fKat'),uniq('kat'),'Alle Kategorien');
+    render();if(mode==='detail')detail(cur);
+    if(pendingHash&&(loaded||tools.length)){pendingHash=false;route()}
+  },e=>{clearTimeout(tm);$('#note').textContent='Keine Verbindung zur Liste ('+(e.code||'Fehler')+').';if(e.code==='permission-denied')signOut(auth)});
+}
+function fillSel(sel,vals,label){const v=sel.value;sel.innerHTML='<option value="">'+label+'</option>'+vals.map(x=>'<option>'+esc(x)+'</option>').join('');sel.value=vals.includes(v)?v:''}
+
+// ---------- Liste ----------
+function filtered(){
+  const q=$('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),fo=$('#fOrt').value,fk=$('#fKat').value,so=$('#sort').value;
+  const list=tools.filter(t=>{
+    if(st==='due'?!due(t):st!=='alle'&&status(t)[0]!==st)return false;
+    if(fo&&(t.ort||'').trim()!==fo||fk&&(t.kat||'').trim()!==fk)return false;
+    const h=[t.name,t.nr,t.hersteller,t.kat,t.einsatz,t.ort,t.note,t.defektNote,t.lentBy,t.lentWhere].join(' ').toLowerCase();
+    return q.every(w=>h.includes(w))});
+  const by=k=>(a,b)=>String(a[k]||'').localeCompare(String(b[k]||''),'de',{numeric:true});
+  return list.sort(so==='neu'?(a,b)=>(b.upd||0)-(a.upd||0):so==='ort'?(a,b)=>by('ort')(a,b)||by('name')(a,b):by('name'));
+}
+function render(){
+  const n={alle:tools.length,ok:0,out:0,def:0,due:0};
+  tools.forEach(t=>{n[status(t)[0]]++;if(due(t))n.due++});
+  $('#stats').innerHTML=[['Werkzeuge',n.alle],['Unterwegs',n.out],['Defekt',n.def],['Prüfung fällig',n.due,1]].map(([l,v,w])=>'<span class="'+(w&&v?'w':'')+'"><b>'+v+'</b>'+l+'</span>').join('');
+  $('#chips').innerHTML=[['alle','Alle'],['ok','Verfügbar'],['out','Unterwegs'],['def','Defekt'],['due','Prüfung fällig']].map(([k,l])=>'<button class="chip" data-st="'+k+'" aria-pressed="'+(st===k)+'">'+l+' '+n[k]+'</button>').join('');
+  const g=$('#grid');
+  if(!loaded&&!tools.length)return;
+  if(!tools.length){g.innerHTML='<div class="empty">'+ICON+'<h2>Noch kein Werkzeug erfasst</h2><p>Foto machen, Nummer und Lagerort rein – fertig.</p><button class="btn y" data-add>+ Erstes Werkzeug erfassen</button></div>';return}
+  const list=filtered();
+  if(!list.length){g.innerHTML='<div class="empty"><h2>Nichts gefunden</h2><p>Andere Suche oder Filter ausprobieren.</p></div>';return}
+  g.innerHTML=list.map(t=>{const[s,l]=status(t);return '<button class="tag" data-id="'+esc(t.id)+'"><div class="ph">'+thumb(t)+'</div><div class="tb"><h3>'+esc(t.name||'Ohne Namen')+'</h3>'+(t.nr?'<div class="nr">'+esc(t.nr)+'</div>':'')+(t.ort?'<div class="ort">'+esc(t.ort)+'</div>':'')+'<div class="sts"><span class="st '+s+'">'+(s==='out'?'Bei '+esc(t.lentBy):l)+'</span>'+(due(t)?'<span class="st due">Prüfung '+esc(fmtD(t.pruef))+'</span>':'')+'</div></div></button>'}).join('');
+}
+
+// ---------- Overlay ----------
+function openSheet(html){$('#sh').innerHTML=html;$('#ov').hidden=false;document.body.style.overflow='hidden'}
+function close(){$('#ov').hidden=true;document.body.style.overflow='';cur=null;mode=null;delArm=false;if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+const head=t=>'<div class="shh"><h2 id="sht">'+t+'</h2><button class="x" data-close aria-label="Schließen">×</button></div>';
+
+async function detail(id){
+  const t=tools.find(x=>x.id===id);if(!t)return close();
+  const first=cur!==id||mode!=='detail';cur=id;mode='detail';const[s,l]=status(t);
+  const rows=[['Teilenummer',t.nr],['Lagerort',t.ort],['Kategorie',t.kat],['Hersteller',t.hersteller],['Einsatz / Fahrzeuge',t.einsatz],['Nächste Prüfung',t.pruef?fmtD(t.pruef)+(due(t)?' – fällig':''):''],['Notiz',t.note]].filter(r=>r[1]);
+  let box='<div class="box"><div><span class="st '+s+'">'+l+'</span></div>';
+  if(t.lentBy)box+='<div><b>'+esc(t.lentBy)+'</b> hat es seit '+esc(fmtT(t.lentAt))+(t.lentWhere?' – '+esc(t.lentWhere):'')+'</div>';
+  if(t.defekt)box+='<div style="color:var(--red)">'+esc(t.defektNote||'Als defekt gemeldet')+'</div>';
+  box+=!t.lentBy?'<input id="where" placeholder="Wofür / welches Fahrzeug? (optional)" aria-label="Wofür"><div class="row"><button class="btn y" data-act="take">Ich nehme es</button></div>'
+                :'<div class="row"><button class="btn y" data-act="back">Zurück an '+esc(t.ort||'Lagerort')+'</button></div>';
+  box+=t.defekt?'<div class="row"><button class="btn" data-act="fixed">Defekt behoben</button></div>'
+               :'<input id="dnote" placeholder="Was ist kaputt? (für Defektmeldung)" aria-label="Defekt"><div class="row"><button class="btn r" data-act="defect">Defekt melden</button></div>';
+  box+='</div>';
+  const keepImg=!first&&$('#big')?$('#big').innerHTML:'';
+  const hist=(t.hist||[]).map(h=>'<li><b>'+esc(h.by||'Jemand')+'</b> · '+esc(h.a)+' · '+esc(fmtT(h.t))+'</li>').join('');
+  openSheet(head(esc(t.name||'Ohne Namen'))+(t.thumb?'<div class="big" id="big">'+(keepImg||thumb(t))+'</div>':'')+'<dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl>'+box+
+   '<div class="row" style="margin-bottom:16px"><button class="btn" data-act="edit">Bearbeiten</button><button class="btn" data-act="label">QR-Etikett</button><button class="btn r" data-act="del">'+(delArm?'Wirklich löschen?':'Löschen')+'</button></div>'+
+   (hist?'<h3 style="font-size:20px;margin-bottom:6px">Verlauf</h3><ul class="hist">'+hist+'</ul>':''));
+  if(first&&t.thumb){try{const p=await getDoc(doc(db,'photos',id));const d=p.exists()&&p.data().data;if(d&&String(d).startsWith('data:image/')&&cur===id&&$('#big'))$('#big').innerHTML='<img alt="Foto von '+esc(t.name)+'" src="'+esc(d)+'">'}catch(e){}}
+}
+
+function form(id){
+  const t=id?tools.find(x=>x.id===id)||{}:{};cur=id||null;mode='form';
+  const f=(k,l,ph,extra='')=>'<label>'+l+'<input name="'+k+'" value="'+esc(t[k]||'')+'" placeholder="'+esc(ph)+'" '+extra+'></label>';
+  openSheet(head(id?'Werkzeug bearbeiten':'Werkzeug erfassen')+'<form class="fm" id="fm">'+
+   '<div class="pick"><div class="ph" id="prev">'+thumb(t)+'</div><label>Foto<small>Kamera oder Mediathek</small><input type="file" name="file" accept="image/*"></label></div>'+
+   f('name','Bezeichnung *','z. B. Gegenhalter Riemenscheibe','required')+
+   '<div class="two">'+f('nr','Teilenummer','z. B. W 000 589 00 00')+f('hersteller','Hersteller','z. B. Hazet, Gedore')+'</div>'+
+   '<div class="two">'+f('ort','Lagerort *','z. B. Schrank 2 · Fach C','required list="dlOrt"')+f('kat','Kategorie','z. B. Motor, Fahrwerk','list="dlKat"')+'</div>'+
+   '<label>Einsatz / Fahrzeuge<textarea name="einsatz" placeholder="Wofür wird es gebraucht? Motoren, Baureihen, Arbeitsschritte …">'+esc(t.einsatz||'')+'</textarea></label>'+
+   '<div class="two"><label>Nächste Prüfung<small>z. B. Drehmomentschlüssel kalibrieren</small><input type="date" name="pruef" value="'+esc(t.pruef||'')+'"></label><label>Notiz<small>Zubehör, Tipps</small><input name="note" value="'+esc(t.note||'')+'"></label></div>'+
+   '<datalist id="dlOrt">'+uniq('ort').map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><datalist id="dlKat">'+uniq('kat').map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'+
+   '<div class="row"><button class="btn y" type="submit" id="sv">Speichern</button><button class="btn" type="button" data-cancel>Abbrechen</button></div></form>');
+}
+
+async function shrink(file,max,q){
+  const u=URL.createObjectURL(file);
+  try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+    const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',q);
+  }finally{URL.revokeObjectURL(u)}
+}
+const histAdd=(t,a)=>[{t:Date.now(),by:me||'Jemand',a},...((t&&t.hist)||[])].slice(0,20);
+
+async function submit(e){
+  e.preventDefault();const fd=new FormData(e.target),sv=$('#sv');sv.disabled=true;
+  const v=k=>String(fd.get(k)||'').trim();
+  const data={name:v('name'),nr:v('nr'),hersteller:v('hersteller'),ort:v('ort'),kat:v('kat'),einsatz:v('einsatz'),pruef:v('pruef'),note:v('note'),upd:Date.now(),updBy:me};
+  const id=cur||doc(toolsCol).id,old=tools.find(x=>x.id===id);
+  try{
+    const file=fd.get('file');
+    if(file&&file.size){sv.textContent='Foto wird verarbeitet …';
+      let full,small;try{full=await shrink(file,1000,.72);small=await shrink(file,320,.6)}catch(x){throw{code:'img'}}
+      await setDoc(doc(db,'photos',id),{data:full});data.thumb=small}
+    if(old){data.hist=histAdd(old,'Bearbeitet');await updateDoc(doc(db,'tools',id),data);detail(id)}
+    else{await setDoc(doc(db,'tools',id),{...data,thumb:data.thumb||'',defekt:false,lentBy:'',created:Date.now(),by:me,hist:histAdd(null,'Erfasst')});close();toast('Gespeichert')}
+  }catch(err){sv.disabled=false;sv.textContent='Speichern';toast(err&&err.code==='img'?'Foto konnte nicht gelesen werden – anderes Bild versuchen.':errText(err))}
+}
+
+async function act(a){
+  const t=tools.find(x=>x.id===cur);if(!t)return;
+  if(a==='edit')return form(cur);
+  if(a==='label')return printLabels([t],'w');
+  if(a==='del'){if(!delArm){delArm=true;return detail(cur)}
+    const id=cur;close();try{await deleteDoc(doc(db,'tools',id));deleteDoc(doc(db,'photos',id)).catch(()=>{});toast('Gelöscht')}catch(e){toast(errText(e))}return}
+  let p,h;
+  if(a==='take'){const w=($('#where')?.value||'').trim();p={lentBy:me||'Jemand',lentAt:Date.now(),lentWhere:w};h='Mitgenommen'+(w?' – '+w:'')}
+  if(a==='back'){p={lentBy:'',lentAt:null,lentWhere:''};h='Zurückgelegt'}
+  if(a==='defect'){const d=($('#dnote')?.value||'').trim();p={defekt:true,defektNote:d};h='Defekt gemeldet'+(d?' – '+d:'')}
+  if(a==='fixed'){p={defekt:false,defektNote:''};h='Defekt behoben'}
+  if(!p)return;
+  try{await updateDoc(doc(db,'tools',cur),{...p,upd:Date.now(),updBy:me,hist:histAdd(t,h)});toast(h)}catch(e){toast(errText(e))}
+}
+
+// ---------- QR-Etiketten ----------
+const base=()=>location.origin+location.pathname;
+function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return''}}
+function labelPicker(){
+  mode='labels';cur=null;const list=filtered(),orte=uniq('ort');
+  openSheet(head('QR-Etiketten')+'<p style="margin:0 0 10px;color:var(--mut)">Etiketten aufs Werkzeug oder an den Schrank kleben. Mit der iPhone-Kamera scannen, dann öffnet sich direkt der Eintrag.</p>'+
+   '<div class="row" style="margin-bottom:10px"><button class="btn" data-lt="w" aria-pressed="true">Werkzeuge</button><button class="btn" data-lt="o">Lagerorte</button></div>'+
+   '<div id="lw"><label class="sel"><input type="checkbox" id="lAll" checked><span><b>Alle '+list.length+' angezeigten</b></span></label>'+list.map(t=>'<label class="sel"><input type="checkbox" class="lc" value="'+esc(t.id)+'" checked><span>'+esc(t.name)+(t.ort?' · '+esc(t.ort):'')+'</span></label>').join('')+'</div>'+
+   '<div id="lo" hidden>'+(orte.length?orte.map(o=>'<label class="sel"><input type="checkbox" class="lo" value="'+esc(o)+'" checked><span>'+esc(o)+'</span></label>').join(''):'<p>Noch keine Lagerorte erfasst.</p>')+'</div>'+
+   '<div class="row" style="margin-top:14px"><button class="btn y" id="doPrint">Drucken / als PDF sichern</button></div>');
+}
+function printLabels(items,type){
+  const lab=type==='o'
+    ?items.map(o=>'<div class="lbl">'+qrSvg(base()+'#o-'+encodeURIComponent(o))+'<div><b>'+esc(o)+'</b><i>Lagerort · Werkzeugwand</i></div></div>')
+    :items.map(t=>'<div class="lbl">'+qrSvg(base()+'#w-'+t.id)+'<div><b>'+esc(t.name)+'</b>'+(t.nr?'<i>'+esc(t.nr)+'</i>':'')+(t.ort?'<i>'+esc(t.ort)+'</i>':'')+'</div></div>');
+  if(!lab.length)return toast('Nichts ausgewählt');
+  $('#print').innerHTML=lab.join('');
+  setTimeout(()=>window.print(),150);
+}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('w-')&&tools.some(t=>t.id===h.slice(2)))detail(h.slice(2));
+  else if(h.startsWith('o-')){const o=h.slice(2);if(uniq('ort').includes(o)){fillSel($('#fOrt'),uniq('ort'),'Alle Lagerorte');$('#fOrt').value=o;st='alle';render();if(!$('#ov').hidden)close();toast('Lagerort: '+o)}}
+}
+addEventListener('hashchange',route);
+
+// ---------- Ereignisse ----------
+document.addEventListener('click',e=>{
+  if(e.target.id==='ov')return close();
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.id)return detail(b.dataset.id);
+  if(b.dataset.st){st=b.dataset.st;return render()}
+  if(b.id==='add'||'add' in b.dataset)return form(null);
+  if(b.id==='labels')return labelPicker();
+  if('close' in b.dataset)return close();
+  if('cancel' in b.dataset)return cur?detail(cur):close();
+  if(b.dataset.act)return act(b.dataset.act);
+  if(b.dataset.lt){const o=b.dataset.lt==='o';$('#lw').hidden=o;$('#lo').hidden=!o;document.querySelectorAll('[data-lt]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if(b.id==='doPrint'){
+    if(!$('#lo').hidden)return printLabels([...document.querySelectorAll('.lo:checked')].map(x=>x.value),'o');
+    const ids=new Set([...document.querySelectorAll('.lc:checked')].map(x=>x.value));
+    return printLabels(tools.filter(t=>ids.has(t.id)),'w');
+  }
+  if(b.id==='csv'){
+    const cols=['name','nr','hersteller','kat','ort','einsatz','pruef','note'],hd=['Bezeichnung','Teilenummer','Hersteller','Kategorie','Lagerort','Einsatz','Nächste Prüfung','Notiz','Status','Bei'];
+    const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const txt=[hd.join(';'),...tools.map(t=>[...cols.map(c=>q(t[c])),q(status(t)[1]),q(t.lentBy)].join(';'))].join('\n');
+    navigator.clipboard.writeText(txt).then(()=>toast('Liste kopiert – in Excel/Numbers einfügen'),()=>toast('Kopieren nicht möglich'));
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='lAll')document.querySelectorAll('.lc').forEach(x=>x.checked=e.target.checked);
+  if(e.target.name==='file'&&e.target.files[0])$('#prev').innerHTML='<img alt="Vorschau" src="'+URL.createObjectURL(e.target.files[0])+'">';
+});
+document.addEventListener('submit',e=>{if(e.target.id==='fm')submit(e)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)close()});
+$('#q').addEventListener('input',render);['#fOrt','#fKat','#sort'].forEach(s=>$(s).addEventListener('change',render));
+</script>
+</body>
+</html>
